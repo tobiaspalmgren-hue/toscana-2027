@@ -1,0 +1,18 @@
+name: Browser tests
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['index.html', 'tests/**', '.github/workflows/playwright.yml']
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium webkit
+      - run: |
+          python3 -m http.server 8000 > /tmp/server.log 2>&1 &
+          node tests/smoke.cjs
